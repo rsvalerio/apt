@@ -21,9 +21,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -77,6 +74,16 @@ jobs:
         with:
           path: ./site
 
+  # Its own job: deploy-pages in the same job as the upload found no artifact
+  # (2026-12-18, three runs in a row; the ~275 MB artifact was not yet listed
+  # a second after it was finalized). A job boundary gives it time to register.
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
